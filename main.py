@@ -1,18 +1,18 @@
-import os,json,re,urllib.request as U
+import os,json,urllib.request as U
 R=range;SQ=[(f,r)for r in R(8)for f in R(8)if(f+r)%2<1];IX={s:i for i,s in enumerate(SQ)}
-D=(1,1),(-1,1),(1,-1),(-1,-1);NB=[[IX.get((f+a,r+b),-1)for a,b in D]for f,r in SQ];DD=(0,1),(2,3),(0,1,2,3)
-PW=[r*11+9-abs(2*f-7)//2*3+(r<1)*8 for f,r in SQ];PB=[PW[IX[7-f,7-r]]for f,r in SQ];OD=sorted(R(32),key=lambda q:SQ[q][0]-8*SQ[q][1])
+D=(1,1),(-1,1),(1,-1),(-1,-1);NB=[[IX.get((f+a,r+b),-1)for a,b in D]for f,r in SQ];DD=(2,3),(0,1),(0,1,2,3)
+PW=[(7-r)*11+9-abs(2*f-7)//2*3+(r>6)*8 for f,r in SQ];PB=[PW[IX[7-f,7-r]]for f,r in SQ]
 INF=10**9;TT={};ND=0;BUD=26000
 class Ab(Exception):pass
 def B(m):
  while m:b=m&-m;yield b.bit_length()-1;m^=b
 def G(wm,wk,bm,bk,sd,co=0):
- ow,fo,km=(wm|wk,bm|bk,wk)if sd<1 else(bm|bk,wm|wk,bk);kr=7-7*sd;mv=[]
+ ow,fo,km=(wm|wk,bm|bk,wk)if sd<1 else(bm|bk,wm|wk,bk);kr=7*sd;mv=[]
  for s in B(ow):
   kg=km>>s&1
   def F(c,fr,cap,p):
    fd=0
-   for d in R(4):
+   for d in DD[2 if kg else sd]:
     mi=NB[c][d];la=NB[mi][d]if mi>=0 else-1
     if la>=0 and fr>>mi&1 and(la==s or not(ow|fr)>>la&1):
      fd=1;nc=cap|1<<mi
@@ -67,44 +67,26 @@ def C(wm,wk,bm,bk,sd,lg=None):
   except Ab:break
   bst=TT[(wm,wk,bm,bk,sd)][2]
  return bst
-PM={'w':0,'W':1,'r':0,'R':1,'b':2,'B':3}
-def PS(st):
- bd=st.get('board');sd=str(st.get('turn')).lower();sd=1 if'black'in sd or sd in'1b'else 0
- v=st.get('legal_moves');lg=sorted({t for e in v or[]for t in["".join(re.findall(r'[a-h][1-8]',str(e).lower()))]if len(t)>3})or None
- b=[0]*4;t=re.sub(r'[^\w.-]','',str(bd))
- if 32<=len(t)<64:
-  for i,ch in enumerate(t[:32]):
-   if ch in PM:b[PM[ch]]|=1<<OD[i]
- else:
-  for i,ch in enumerate(t[:64]):
-   s=IX.get((i%8,7-i//8),-1)
-   if s>=0 and ch in PM:b[PM[ch]]|=1<<s
- dn=st.get('done')or st.get('winner')or st.get('status')=='finished'
- return(*b,sd,lg,st.get('game_id'),dn)
-def H(u,d=None):
- with U.urlopen(U.Request(u,json.dumps(d).encode()if d else None,{'Content-Type':'application/json'}),timeout=9)as x:
-  try:return json.loads(x.read())
-  except:return{}
+PM={'w':0,'W':1,'b':2,'B':3}
+def H(u,d):
+ with U.urlopen(U.Request(u,json.dumps(d).encode(),{'Content-Type':'application/json'}),timeout=9)as x:return json.loads(x.read())
 def main():
  BS=os.getenv('MAKEFUN_ENV_URL','').rstrip('/')
  if not BS:
-  st=[4095,0,4095<<20,0];sd=0
+  st=[4095<<20,0,4095,0];sd=1
   for _ in R(6):
    m=C(*st,sd)
    if not m:break
    print(M(m));st=A(*st,sd,m);sd=1-sd
   print('OK');return
- pg=None;gm=0
  while 1:
-  try:st=H(BS+'/game')
-  except:break
-  if not isinstance(st,dict):break
-  wm,wk,bm,bk,sd,lg,gid,dn=PS(st)
-  if dn and(gm>29 or gid==pg):break
-  if dn:gm+=1;pg=gid;continue
-  m=C(wm,wk,bm,bk,sd,lg);mv=M(m)if m else None
-  if lg and mv not in lg:mv=max(lg,key=len)
-  if not mv:break
-  try:H(BS+'/move',{'move':mv,'game_id':gid})
-  except:break
+  g=H(BS+'/game',{})
+  if g['status']=='done':break
+  while g['status']=='your_move':
+   p=g['position'].split();b=[0]*4
+   for i,ch in enumerate(p[0]):
+    if ch in PM:b[PM[ch]]|=1<<i
+   mv=M(C(*b,p[1]=='b',g['legal_moves']))
+   if mv not in g['legal_moves']:mv=g['legal_moves'][0]
+   g=H(BS+'/move',{'game':g['game'],'move':mv})
 if __name__=='__main__':main()
