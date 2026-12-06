@@ -1,8 +1,8 @@
 import os,json,urllib.request as U
 R=range;SQ=[(f,r)for r in R(8)for f in R(8)if(f+r)%2<1];IX={s:i for i,s in enumerate(SQ)}
 D=(1,1),(-1,1),(1,-1),(-1,-1);NB=[[IX.get((f+a,r+b),-1)for a,b in D]for f,r in SQ];DD=(2,3),(0,1),(0,1,2,3)
-PW=[(7-r)*11+9-abs(2*f-7)//2*3+(r>6)*8 for f,r in SQ];PB=[PW[IX[7-f,7-r]]for f,r in SQ]
-INF=10**9;TT={};ND=0;BUD=5000
+PW=[(7-r)*11+9-abs(2*f-7)//2*3+(r>6)*8+(3-r)*16*(r<3) for f,r in SQ];PB=[PW[IX[7-f,7-r]]for f,r in SQ]
+INF=10**9;TT={};ND=0;BUD=9000
 class Ab(Exception):pass
 def B(m):
  while m:b=m&-m;yield b.bit_length()-1;m^=b
@@ -30,6 +30,7 @@ def A(wm,wk,bm,bk,sd,m):
  b=[wm,wk,bm,bk];s,t,c,p,_=m;i=2*sd;b[i+(b[i+1]>>s&1 or p)]|=1<<t;u=~(1<<s);b[i]&=u;b[i+1]&=u;b[2-i]&=~c;b[3-i]&=~c;return b
 def E(wm,wk,bm,bk,sd):
  oc=wm|wk|bm|bk;sc=sum(100+PW[s]for s in B(wm))-sum(100+PB[s]for s in B(bm))+310*(wk.bit_count()-bk.bit_count())+3*sum(q for q,ow in((1,wm),(-1,bm))for s in B(ow)for d in DD[q<0]if NB[s][d]>=0 and not oc>>NB[s][d]&1)
+ mw=(wm|wk).bit_count();mb=(bm|bk).bit_count();sc+=(mw-mb)*(24-mw-mb)*2
  return sc if sd<1 else-sc
 def O(mv,sd,wk,bk,tm):
  fk=(bk,wk)[sd];return sorted(mv,key=lambda m:(m==tm)*100000+(m[2]>0)*10000+m[2].bit_count()*100+(m[2]&fk).bit_count()*210+m[3]*500,reverse=1)
