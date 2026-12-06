@@ -2,7 +2,7 @@ import os,json,urllib.request as U
 R=range;SQ=[(f,r)for r in R(8)for f in R(8)if(f+r)%2<1];IX={s:i for i,s in enumerate(SQ)}
 D=(1,1),(-1,1),(1,-1),(-1,-1);NB=[[IX.get((f+a,r+b),-1)for a,b in D]for f,r in SQ];DD=(2,3),(0,1),(0,1,2,3)
 PW=[(7-r)*11+9-abs(2*f-7)//2*3+(r>6)*8 for f,r in SQ];PB=[PW[IX[7-f,7-r]]for f,r in SQ]
-INF=10**9;TT={};ND=0;BUD=26000
+INF=10**9;TT={};ND=0;BUD=5000
 class Ab(Exception):pass
 def B(m):
  while m:b=m&-m;yield b.bit_length()-1;m^=b
@@ -62,7 +62,7 @@ def C(wm,wk,bm,bk,sd,lg=None):
  if lg:mv=[m for m in mv if M(m)in lg]or mv
  if len(mv)<2:return mv[0]if mv else None
  TT.clear();ND=0;bst=mv[0]
- for dp in R(1,24):
+ for dp in R(1,15):
   try:S(wm,wk,bm,bk,sd,dp,-INF,INF,0)
   except Ab:break
   bst=TT[(wm,wk,bm,bk,sd)][2]
